@@ -7,9 +7,21 @@ if [[ $# -ne 1 || ! -f "$1" ]]; then
 fi
 
 : "${DATAWATCH_API_URL:=http://localhost:8000}"
-: "${DATAWATCH_TOKEN:?Set DATAWATCH_TOKEN to a valid bearer token}"
+: "${DATAWATCH_EMAIL:?Set DATAWATCH_EMAIL}"
+: "${DATAWATCH_PASSWORD:?Set DATAWATCH_PASSWORD}"
+: "${PYTHON:=python3}"
+export DATAWATCH_EMAIL DATAWATCH_PASSWORD
+api="${DATAWATCH_API_URL%/}/api/v1"
+
+token=$(
+  "$PYTHON" -c 'import json, os; print(json.dumps({"email": os.environ["DATAWATCH_EMAIL"], "password": os.environ["DATAWATCH_PASSWORD"]}))' |
+  curl --fail-with-body --silent --show-error \
+    -H "Content-Type: application/json" --data @- "$api/auth/login" |
+  "$PYTHON" -c 'import json, sys; print(json.load(sys.stdin)["access_token"])'
+)
 
 curl --fail-with-body --silent --show-error \
-  -X POST "${DATAWATCH_API_URL%/}/api/v1/loads" \
-  -H "Authorization: Bearer ${DATAWATCH_TOKEN}" \
-  -F "file=@$1;type=text/csv"
+  -H "Authorization: Bearer $token" \
+  -F "file=@$1;type=text/csv" \
+  "$api/loads"
+echo

@@ -78,7 +78,7 @@ async def process_load(session, filename, rows, user_id) -> DataLoad:
         )
         inserted += len(result.all())
 
-    findings = await run_checks(session, list(ids.values()), sorted({d for _, d, _ in rows}))
+    findings = await run_checks(session, [ids[s] for s in symbols], sorted({d for _, d, _ in rows}))
     await save_incidents(session, duplicates + findings)
 
     load.records_count = inserted

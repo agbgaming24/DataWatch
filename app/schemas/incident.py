@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
@@ -14,5 +14,11 @@ class IncidentResponse(BaseModel):
     description: str | None
     status: IncidentStatus
     instrument_id: int | None
+    check_type: str | None
+    price_date: date | None
     opened_at: datetime
     resolved_at: datetime | None
+
+
+class IncidentUpdate(BaseModel):
+    status: IncidentStatus
